@@ -1,0 +1,126 @@
+--[[
+    DRAK KING HUB
+    Version: 1.0
+    Original Roblox GUI
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("DRAK_KING_HUB")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DRAK_KING_HUB"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 310, 0, 390)
+main.Position = UDim2.new(0.5, -155, 0.5, -195)
+main.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius =
+    UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255, 35, 50)
+stroke.Thickness = 2
+stroke.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 55)
+title.BackgroundColor3 = Color3.fromRGB(35, 5, 10)
+title.Text = "👑 DRAK KING HUB"
+title.TextColor3 = Color3.fromRGB(255, 40, 55)
+title.TextSize = 23
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 9)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local holder = Instance.new("Frame")
+holder.Position = UDim2.new(0, 0, 0, 65)
+holder.Size = UDim2.new(1, 0, 1, -75)
+holder.BackgroundTransparency = 1
+holder.Parent = main
+layout.Parent = holder
+
+local function createButton(name)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.88, 0, 0, 42)
+    button.BackgroundColor3 = Color3.fromRGB(38, 20, 24)
+    button.Text = name
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.TextSize = 15
+    button.Font = Enum.Font.GothamBold
+    button.Parent = holder
+
+    Instance.new("UICorner", button).CornerRadius =
+        UDim.new(0, 8)
+
+    return button
+end
+
+local features = {
+    "HOME",
+    "SWORD MASTERY",
+    "FRUIT MASTERY",
+    "BOSS MENU",
+    "SEA EVENTS",
+    "TELEPORT",
+    "SETTINGS"
+}
+
+for _, name in ipairs(features) do
+    local button = createButton(name)
+
+    button.MouseButton1Click:Connect(function()
+        print("DRAK KING: " .. name .. " selected")
+    end)
+end
+
+-- Drag support
+local UIS = game:GetService("UserInputService")
+local dragging = false
+local dragStart, startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+print("DRAK KING HUB loaded!")
