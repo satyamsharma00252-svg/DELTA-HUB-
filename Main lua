@@ -1,0 +1,248 @@
+-- DELTA BOUNTY HUNTER V1
+-- RED x BLACK PREMIUM UI
+-- For your own Roblox Studio game
+
+local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+
+local Player = Players.LocalPlayer
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "DeltaBountyHunter"
+GUI.ResetOnSpawn = false
+GUI.Parent = Player:WaitForChild("PlayerGui")
+
+local Red = Color3.fromRGB(255, 25, 45)
+local Black = Color3.fromRGB(12, 12, 16)
+local Dark = Color3.fromRGB(24, 24, 30)
+local White = Color3.fromRGB(255, 255, 255)
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(340, 390)
+Main.Position = UDim2.new(0.5, -170, 0.5, -195)
+Main.BackgroundColor3 = Black
+Main.Parent = GUI
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color = Red
+Stroke.Thickness = 2
+
+local Header = Instance.new("TextLabel")
+Header.Size = UDim2.new(1, 0, 0, 55)
+Header.BackgroundColor3 = Red
+Header.Text = "DELTA BOUNTY HUNTER"
+Header.TextColor3 = White
+Header.TextSize = 19
+Header.Font = Enum.Font.GothamBold
+Header.Parent = Main
+
+Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 12)
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -20, 0, 35)
+Status.Position = UDim2.fromOffset(10, 65)
+Status.BackgroundColor3 = Dark
+Status.Text = "STATUS : IDLE"
+Status.TextColor3 = White
+Status.Font = Enum.Font.GothamBold
+Status.TextSize = 14
+Status.Parent = Main
+
+Instance.new("UICorner", Status).CornerRadius = UDim.new(0, 7)
+
+local Target = Instance.new("TextLabel")
+Target.Size = UDim2.new(1, -20, 0, 45)
+Target.Position = UDim2.fromOffset(10, 108)
+Target.BackgroundColor3 = Dark
+Target.Text = "TARGET : NONE"
+Target.TextColor3 = Red
+Target.Font = Enum.Font.GothamBold
+Target.TextSize = 14
+Target.Parent = Main
+
+Instance.new("UICorner", Target).CornerRadius = UDim.new(0, 7)
+
+local AutoBounty = false
+local AutoFollow = false
+local CurrentTarget = nil
+
+local function MakeButton(text, y, callback)
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -20, 0, 43)
+    Button.Position = UDim2.fromOffset(10, y)
+    Button.BackgroundColor3 = Dark
+    Button.Text = text
+    Button.TextColor3 = White
+    Button.TextSize = 14
+    Button.Font = Enum.Font.GothamBold
+    Button.AutoButtonColor = true
+    Button.Parent = Main
+
+    Instance.new("UICorner", Button).CornerRadius =
+        UDim.new(0, 8)
+
+    local Border = Instance.new("UIStroke", Button)
+    Border.Color = Red
+    Border.Thickness = 1
+
+    Button.MouseButton1Click:Connect(function()
+        callback(Button)
+    end)
+
+    return Button
+end
+
+local BountyButton = MakeButton(
+    "AUTO BOUNTY : OFF",
+    165,
+    function(button)
+        AutoBounty = not AutoBounty
+
+        button.Text = AutoBounty
+            and "AUTO BOUNTY : ON"
+            or "AUTO BOUNTY : OFF"
+
+        Status.Text = AutoBounty
+            and "STATUS : SCANNING NPC"
+            or "STATUS : IDLE"
+    end
+)
+
+local FollowButton = MakeButton(
+    "AUTO FOLLOW : OFF",
+    218,
+    function(button)
+        AutoFollow = not AutoFollow
+
+        button.Text = AutoFollow
+            and "AUTO FOLLOW : ON"
+            or "AUTO FOLLOW : OFF"
+    end
+)
+
+MakeButton("SCAN TARGETS", 271, function()
+    local count = #CollectionService:GetTagged("BountyTarget")
+    Status.Text = "NPC TARGETS FOUND : " .. count
+end)
+
+MakeButton("STOP ALL", 324, function()
+    AutoBounty = false
+    AutoFollow = false
+    CurrentTarget = nil
+
+    BountyButton.Text = "AUTO BOUNTY : OFF"
+    FollowButton.Text = "AUTO FOLLOW : OFF"
+
+    Status.Text = "STATUS : STOPPED"
+    Target.Text = "TARGET : NONE"
+end)
+
+-- NPC TARGET SCANNER
+local function FindTarget()
+    local Character = Player.Character
+    local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+
+    if not Root then return nil end
+
+    local Nearest = nil
+    local Distance = math.huge
+
+    for _, NPC in ipairs(
+        CollectionService:GetTagged("BountyTarget")
+    ) do
+
+        local NPCroot = NPC:FindFirstChild("HumanoidRootPart")
+        local Humanoid = NPC:FindFirstChildOfClass("Humanoid")
+
+        if NPCroot and Humanoid and Humanoid.Health > 0 then
+            local Dist = (Root.Position - NPCroot.Position).Magnitude
+
+            if Dist < Distance then
+                Distance = Dist
+                Nearest = NPC
+            end
+        end
+    end
+
+    return Nearest
+end
+
+-- MAIN LOOP
+task.spawn(function()
+    while task.wait(1) do
+
+        if AutoBounty then
+            CurrentTarget = FindTarget()
+
+            if CurrentTarget then
+                Target.Text = "TARGET : " .. CurrentTarget.Name
+                Status.Text = "STATUS : TARGET LOCKED"
+            else
+                Target.Text = "TARGET : NONE"
+                Status.Text = "STATUS : SEARCHING NPC"
+            end
+        end
+
+        if AutoFollow and CurrentTarget then
+            local Character = Player.Character
+            local Root = Character and
+                Character:FindFirstChild("HumanoidRootPart")
+
+            local NPCroot = CurrentTarget:FindFirstChild(
+                "HumanoidRootPart"
+            )
+
+            local Humanoid = Character and
+                Character:FindFirstChildOfClass("Humanoid")
+
+            if Root and NPCroot and Humanoid then
+                Humanoid:MoveTo(
+                    NPCroot.Position + Vector3.new(0, 0, 6)
+                )
+            end
+        end
+    end
+end)
+
+-- DRAG UI
+local UIS = game:GetService("UserInputService")
+local Dragging = false
+local DragStart
+local StartPosition
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = true
+        DragStart = input.Position
+        StartPosition = Main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if Dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local Delta = input.Position - DragStart
+
+        Main.Position = UDim2.new(
+            StartPosition.X.Scale,
+            StartPosition.X.Offset + Delta.X,
+            StartPosition.Y.Scale,
+            StartPosition.Y.Offset + Delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = false
+    end
+end)
+
+print("DELTA BOUNTY HUNTER LOADED")
