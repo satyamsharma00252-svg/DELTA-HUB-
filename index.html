@@ -1,1 +1,136 @@
-DeltaLink - Premium Roblox Scripts, Game Projects and UI Screenshot Showcase.
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeltaLink | Premium Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070b14;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;background:#0d1626;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #19334b}
+.logo{font-size:26px;font-weight:bold;color:#20c8ff}
+nav a{color:#ccd6e5;text-decoration:none;margin-left:15px}
+.hero{text-align:center;padding:75px 15px}
+.hero h1{font-size:42px;margin-bottom:15px}
+.hero span{color:#20c8ff}
+.hero p{color:#9aaac0;margin-bottom:25px}
+input{width:90%;max-width:450px;padding:15px;border-radius:9px;background:#111e30;color:white;border:1px solid #24516e}
+.container{max-width:1100px;margin:auto;padding:20px}
+h2{margin:20px 0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;background:#087fab;color:white}
+button:hover{background:#12b9f0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:#101b2d;border:1px solid #203c56;border-radius:12px;overflow:hidden}
+.preview{height:150px;background:linear-gradient(135deg,#092d4a,#18204a);display:flex;align-items:center;justify-content:center;color:#30caff;font-size:24px;font-weight:bold}
+.content{padding:18px}
+.content p{color:#9eafc5;font-size:14px;margin:12px 0;line-height:1.5}
+.tag{color:#2acaff;font-size:12px;margin-bottom:15px;display:block}
+.about{text-align:center;padding:35px;margin:50px 0;background:#101b2d;border-radius:12px}
+footer{text-align:center;padding:30px;color:#8c9cb2}
+.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#101b2d;border:1px solid #2482aa;padding:25px;border-radius:12px;width:100%;max-width:500px}
+.modal-box p{color:#adbed0;margin:15px 0}
+.modal-box img{width:100%;border-radius:8px;margin:10px 0}
+.close{float:right}
+@media(max-width:600px){.hero h1{font-size:32px}nav a{font-size:12px;margin-left:7px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">DELTA LINK</div>
+<nav>
+<a href="#">Home</a>
+<a href="#scripts">Scripts</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Welcome to <span>DeltaLink</span></h1>
+<p>Discover Roblox Projects, Scripts & UI Previews</p>
+<input id="search" placeholder="Search your favourite game..." oninput="render()">
+</section>
+
+<main class="container" id="scripts">
+<h2>Explore Projects</h2>
+
+<div class="filters">
+<button onclick="filter('All')">All</button>
+<button onclick="filter('Blox Fruits')">Blox Fruits</button>
+<button onclick="filter('Rivals')">Rivals</button>
+<button onclick="filter('Steal an Egg')">Steal an Egg</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<section class="about" id="about">
+<h2>About DeltaLink</h2>
+<p>Welcome to our gaming project showcase.</p>
+<br>
+<a href="https://discord.gg/T5hu6Rtx84">
+<button>Join Discord</button>
+</a>
+</section>
+</main>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<button class="close" onclick="closeModal()">X</button>
+<h2 id="title"></h2>
+<p id="description"></p>
+<div id="gallery"></div>
+</div>
+</div>
+
+<footer>© 2026 DeltaLink | All Rights Reserved</footer>
+
+<script>
+const projects=[
+{name:"Blox Fruits Hub",game:"Blox Fruits",description:"Blox Fruits project showcase and UI previews.",images:[]},
+{name:"Rivals Hub",game:"Rivals",description:"Rivals gaming project showcase.",images:[]},
+{name:"Steal an Egg Hub",game:"Steal an Egg",description:"Steal an Egg project and UI previews.",images:[]}
+];
+
+let category="All";
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let items=projects.filter(p=>
+(category==="All"||p.game===category)&&
+(p.name.toLowerCase().includes(q)||p.game.toLowerCase().includes(q))
+);
+document.getElementById("grid").innerHTML=items.map((p)=>`
+<div class="card">
+<div class="preview">${p.game}</div>
+<div class="content">
+<h3>${p.name}</h3>
+<p>${p.description}</p>
+<span class="tag">${p.game}</span>
+<button onclick="details('${p.game}')">View Details</button>
+</div>
+</div>`).join("")||"<p>No projects found.</p>";
+}
+
+function filter(c){category=c;render()}
+
+function details(game){
+let p=projects.find(x=>x.game===game);
+document.getElementById("title").textContent=p.name;
+document.getElementById("description").textContent=p.description;
+document.getElementById("gallery").innerHTML=p.images.length?
+p.images.map(src=>`<img src="${src}" alt="Project screenshot">`).join("") :
+"<p>Project screenshots coming soon.</p>";
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+render();
+</script>
+</body>
+</html>
